@@ -6,7 +6,7 @@ ASIA, short for (A)rchEvo (S)tandard (I)nstruction Set (A)rchitecture, is an evo
 
 ### Register Switching
 
-ASIA introduces the "register-switch" method of fault tolerance. In this system, there are two types of instructions: COPs (Cell Operations) and ROPs (Register Operations). Any opcode can be interpreted as either a COP or a ROP (for example, the opcode 0b0000 can be interpreted as the ROP Increment, or the COP Reproduce). If the instruction, when interpreted as a ROP, would write to a register it does not have write access to, it is interpreted as a COP. Otherwise, it is interpreted as a ROP. Therefore, the system cannot fault due to invalid permissions - it is simply impossible. Additionally, every possible sequence of bits can be interpreted as a meaningful action.
+ASIA introduces the "register-switch" method of fault tolerance. In this system, there are two types of instructions: COPs (Cell Operations) and ROPs (Register Operations). Any opcode can be interpreted as either a COP or a ROP (for example, the opcode 0b0000 can be interpreted as the ROP Increment, or the COP Reproduce). If the instruction, when interpreted as a ROP, would write to a register it does not have write access to, it is interpreted as a COP. Otherwise, it is interpreted as a ROP. Therefore, the system cannot fault due to invalid write permissions - it is simply impossible. Additionally, every possible sequence of bits can be interpreted as a meaningful action.
 
 ### Buildable Conditionals
 
