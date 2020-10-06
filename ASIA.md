@@ -8,6 +8,52 @@ ASIA, short for (A)rchEvo (S)tandard (I)nstruction Set (A)rchitecture, is an evo
 
 ASIA introduces the "register-switch" method of fault tolerance. In this system, there are two types of instructions: COPs (Cell Operations) and ROPs (Register Operations). Any opcode can be interpreted as either a COP or a ROP (for example, the opcode 0b0000 can be interpreted as the ROP Increment, or the COP Reproduce). If the instruction, when interpreted as a ROP, would write to a register it does not have write access to, it is interpreted as a COP. Otherwise, it is interpreted as a ROP. Therefore, the system cannot fault due to invalid write permissions - it is simply impossible. Additionally, every possible sequence of bits can be interpreted as a meaningful action.
 
+### IPLOC
+
+ASIA introduces the IPLOC standard for encoding directional offsets. IPLOC, short for **I**nvestigation **P**ointer **LOC**ation, stores one of eight possible directions in an eight bit register, in a system similar to 1 hot encoding.
+
+```
+            I..
+1xxxxxxx -> .X.
+            ...
+
+            .I.
+01xxxxxx -> .X.
+            ...
+
+            ..I
+001xxxxx -> .X.
+            ...
+
+            ...
+0001xxxx -> IX.
+            ...
+
+            ...
+00001xxx -> .XI
+            ...
+
+            ...
+000001xx -> .X.
+            I..
+
+            ...
+0000001x -> .X.
+            .I.
+
+            ...
+00000001 -> .X.
+            ..I
+```
+
+All 0s corresponds to a (0,0) offset.
+
+### Virtual Registers
+
+All cells in ArchEvo have eight registers. ASIA allows cells to look at the registers inside of other cells using virtual registers. Virtual registers are a reference to a specific register in another cell. The specific cell that is being looked at is defined by IPLOC. they are referenced by putting a "1" in front of the binary code for a register. (Conversely, physical registers are referenced by putting a "0" in front) Since there are eight registers in all cells, each register can be referenced by 3 bits, and so the physical and virtual registers can be referenced in 4 bits.
+
+For example, 0b0000 is the current cell's energy, while 0b1000 is the other cell's energy.
+
 ### Buildable Conditionals
 
 ASIA borrows the concept of buildable conditionals from TIERRA. There are two types of NOP instructions: NOP_A and NOP_B. After a jump instruction, the internal CPU looks for a series of these NOP_A and NOP_B instructions. If there is no group of these, the JMP is ignored. If there is, the CPU will scan for the closest match in the code to the group.
@@ -63,3 +109,7 @@ In a COP, R1 is the register that is changed by an instruction. Therefore, this 
 | 101 | R1 = 0xFF if R1 < R2 else R1 = 0x00 (SLT) | NOP A (NPA)             |
 | 110 | R1 = 0xFF if R1 > R2 else R1 = 0x00 (SGT) | NOP B (NPB)             |
 | 111 | R1 = 0xFF if R1 = R2 else R1 = 0x00 (SET) | Attack (ATK)            |
+
+## Registers
+
+The only special register is IPLOC, which is register 7. This encodes the directional offset that the cell is "looking at" (see the "IPLOC" section of this article). 
